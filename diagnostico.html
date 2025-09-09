@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Actividad Random</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f2f5;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .container {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      padding: 20px;
+      width: 95%;
+      max-width: 420px;
+      text-align: center;
+    }
+    h1 {
+      font-size: 1.4em;
+      margin-bottom: 16px;
+      color: #333;
+    }
+    button {
+      background: #0078d7;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #005fa3;
+    }
+    .filter-group {
+      margin: 18px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    select {
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+    }
+    .activity {
+      font-size: 1.15em;
+      margin: 12px 0;
+      font-weight: 600;
+      color: #444;
+    }
+    .details {
+      font-size: 0.95em;
+      color: #555;
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+    a {
+      color: #0078d7;
+      text-decoration: none;
+    }
+    hr {
+      margin: 14px 0;
+      border: 0;
+      border-top: 1px solid #eee;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Actividad Random</h1>
+    <button id="randomBtn">Obtener actividad</button>
+    <div class="filter-group">
+      <select id="typeSelect">
+        <option value="">Tipo (todos)</option>
+        <option value="education">Educación</option>
+        <option value="recreational">Recreativo</option>
+        <option value="social">Social</option>
+        <option value="charity">Caridad</option>
+        <option value="cooking">Cocina</option>
+        <option value="relaxation">Relajación</option>
+        <option value="busywork">Trabajo</option>
+      </select>
+      <button id="searchBtn">Buscar</button>
+    </div>
+    <div id="result">
+      <div class="activity">Presiona el botón para obtener una actividad.</div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('randomBtn').addEventListener('click', async () => {
+      const resultDiv = document.getElementById('result');
+      resultDiv.innerHTML = '<div class="activity">Cargando...</div>';
+      try {
+        const url = `https://api.allorigins.win/raw?url=https://bored-api.appbrewery.com/random&t=${Date.now()}`;
+        const res = await fetch(url);
+        const dataText = await res.text();
+        const data = JSON.parse(dataText);
+        resultDiv.innerHTML = `
+          <div class="activity">${data.activity}</div>
+          <div class="details">
+            Tipo: ${data.type}<br>
+            Participantes: ${data.participants}<br>
+            Duración: ${data.duration}<br>
+            ${data.link ? `<a href="${data.link}" target="_blank">Más info</a><br>` : ''}
+            ${data.kidFriendly ? 'Apto para niños' : 'No apto para niños'}
+          </div>
+        `;
+      } catch (e) {
+        resultDiv.innerHTML = '<div class="activity">Error al cargar la actividad.</div>';
+      }
+    });
+
+    document.getElementById('searchBtn').addEventListener('click', async () => {
+      const resultDiv = document.getElementById('result');
+      const type = document.getElementById('typeSelect').value;
+      resultDiv.innerHTML = '<div class="activity">Buscando...</div>';
+      try {
+        if (!type) {
+          resultDiv.innerHTML = '<div class="activity">Selecciona una categoría.</div>';
+          return;
+        }
+        const url = `https://api.allorigins.win/raw?url=https://bored-api.appbrewery.com/filter?type=${type}&t=${Date.now()}`;
+        const res = await fetch(url);
+        const dataText = await res.text();
+        const activities = JSON.parse(dataText);
+        if (!Array.isArray(activities) || activities.length === 0) {
+          resultDiv.innerHTML = '<div class="activity">No se encontraron actividades.</div>';
+          return;
+        }
+        resultDiv.innerHTML = activities.map(activity => `
+          <div class="activity">${activity.activity}</div>
+          <div class="details">
+            Tipo: ${activity.type}<br>
+            Participantes: ${activity.participants}<br>
+            Duración: ${activity.duration}<br>
+            ${activity.kidFriendly ? 'Apto para niños' : 'No apto para niños'}
+          </div>
+          <hr>
+        `).join('');
+      } catch (e) {
+        resultDiv.innerHTML = '<div class="activity">Error al buscar actividades.</div>';
+      }
+    });
+  </script>
+</body>
+</html>
