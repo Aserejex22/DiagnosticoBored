@@ -1,160 +1,243 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Actividad Random</title>
   <style>
+    :root {
+      --bg: #f7f9fc;
+      --card: #ffffff;
+      --fg: #2d3748;
+      --muted: #718096;
+      --brand: #3182ce;
+      --brand-hover: #2b6cb0;
+      --radius: 14px;
+      --shadow: 0 4px 12px rgba(0,0,0,0.08);
+      --chip-bg: #edf2f7;
+      --chip-bd: #cbd5e0;
+      --bd: #e2e8f0;
+    }
+    *{box-sizing:border-box}
     body {
-      font-family: 'Segoe UI', Arial, sans-serif;
-      background: #f0f2f5;
       margin: 0;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
       min-height: 100vh;
-    }
-    .container {
-      background: #fff;
-      border-radius: 14px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      padding: 20px;
-      width: 95%;
-      max-width: 420px;
-      text-align: center;
-    }
-    h1 {
-      font-size: 1.4em;
-      margin-bottom: 16px;
-      color: #333;
-    }
-    button {
-      background: #0078d7;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 12px 20px;
-      font-size: 1em;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-    button:hover {
-      background: #005fa3;
-    }
-    .filter-group {
-      margin: 18px 0;
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
     }
-    select {
-      padding: 8px;
-      border-radius: 6px;
-      border: 1px solid #ccc;
-      font-size: 1em;
+    .shell { width: 100%; max-width: 720px; margin: auto; padding: 16px; }
+    .app { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+
+    .header {
+      padding: 16px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--bd); flex-wrap: wrap; gap: 10px;
     }
-    .activity {
-      font-size: 1.15em;
-      margin: 12px 0;
-      font-weight: 600;
-      color: #444;
+    .title { font-size: 1.2rem; font-weight: 700; color: var(--brand); }
+    .btn {
+      background: var(--brand); color: #fff; border: none; border-radius: 10px;
+      padding: 10px 16px; font-weight: 600; cursor: pointer; transition: background 0.2s; min-height: 40px;
     }
-    .details {
-      font-size: 0.95em;
-      color: #555;
-      margin-top: 6px;
-      line-height: 1.5;
+    .btn:hover { background: var(--brand-hover); }
+    .btn.secondary { background: var(--chip-bg); color: var(--fg); border: 1px solid var(--chip-bd); }
+
+    .filters { padding: 12px 16px; display: flex; gap: 8px; }
+    .filters select {
+      flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--chip-bd); font-size: 1rem; background:#fff;
     }
-    a {
-      color: #0078d7;
-      text-decoration: none;
+
+    .content { padding: 16px; }
+    .cards { display: grid; gap: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--bd); border-radius: var(--radius);
+      padding: 14px; box-shadow: var(--shadow);
     }
-    hr {
-      margin: 14px 0;
-      border: 0;
-      border-top: 1px solid #eee;
+    .activity { font-weight: 700; font-size: 1rem; margin-bottom: 8px; line-height: 1.35; }
+    .meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.9rem; color: var(--muted); }
+    .chip {
+      background: var(--chip-bg); border: 1px solid var(--chip-bd);
+      border-radius: 999px; padding: 6px 10px; display: inline-flex; align-items: center; gap: 6px;
     }
+    .chip b { color: var(--fg); font-weight: 700; }
+    .link { color: var(--brand); text-decoration: none; }
+    .link:hover { text-decoration: underline; }
+
+    .pagination {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px; border-top: 1px solid var(--bd); background: #fafafa;
+    }
+    .pager { display: flex; gap: 6px; flex-wrap: wrap; }
+    .page-btn {
+      min-width: 36px; min-height: 36px; border-radius: 8px; border: 1px solid var(--chip-bd); background: #fff; cursor: pointer;
+    }
+    .page-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .page-size { border: 1px solid var(--chip-bd); border-radius: 8px; padding: 6px; background:#fff; }
+
+    .empty, .error, .hint { text-align: center; padding: 20px; color: var(--muted); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Actividad Random</h1>
-    <button id="randomBtn">Obtener actividad</button>
-    <div class="filter-group">
-      <select id="typeSelect">
-        <option value="">Tipo (todos)</option>
-        <option value="education">Educación</option>
-        <option value="recreational">Recreativo</option>
-        <option value="social">Social</option>
-        <option value="charity">Caridad</option>
-        <option value="cooking">Cocina</option>
-        <option value="relaxation">Relajación</option>
-        <option value="busywork">Trabajo</option>
-      </select>
-      <button id="searchBtn">Buscar</button>
-    </div>
-    <div id="result">
-      <div class="activity">Presiona el botón para obtener una actividad.</div>
-    </div>
-  </div>
+  <main class="shell">
+    <section class="app" role="application" aria-label="Actividad Random">
+      <header class="header">
+        <div class="title">Actividad Random</div>
+        <button id="randomBtn" class="btn" aria-label="Obtener actividad aleatoria">🎲 Aleatoria</button>
+      </header>
+
+      <div class="filters">
+        <select id="typeSelect" aria-label="Filtrar por tipo">
+          <option value="">Tipo (todos)</option>
+          <option value="education">Educación</option>
+          <option value="recreational">Recreativo</option>
+          <option value="social">Social</option>
+          <option value="charity">Caridad</option>
+          <option value="cooking">Cocina</option>
+          <option value="relaxation">Relajación</option>
+          <option value="busywork">Trabajo</option>
+        </select>
+        <button id="searchBtn" class="btn secondary" aria-label="Buscar actividades por tipo">Buscar</button>
+      </div>
+
+      <section id="result" class="content">
+        <div class="card">
+          <div class="activity">Presiona “🎲 Aleatoria” o usa un filtro. Las tarjetas mostrarán: tipo, participantes, duración, si es apto para niños y link.</div>
+        </div>
+      </section>
+
+      <footer id="pagination" class="pagination" hidden>
+        <div class="pager" id="pagerBtns"></div>
+        <div class="pager">
+          <button id="prevBtn" class="page-btn" aria-label="Página anterior">←</button>
+          <button id="nextBtn" class="page-btn" aria-label="Página siguiente">→</button>
+          <select id="pageSize" class="page-size" aria-label="Tamaño de página">
+            <option value="4">4 / pág</option>
+            <option value="6" selected>6 / pág</option>
+            <option value="8">8 / pág</option>
+            <option value="10">10 / pág</option>
+          </select>
+        </div>
+      </footer>
+    </section>
+  </main>
 
   <script>
-    document.getElementById('randomBtn').addEventListener('click', async () => {
-      const resultDiv = document.getElementById('result');
-      resultDiv.innerHTML = '<div class="activity">Cargando...</div>';
+    let activitiesCache = [];
+    let currentPage = 1;
+    let pageSize = 6;
+
+    const $ = (s) => document.querySelector(s);
+    const resultDiv = $("#result");
+    const pagination = $("#pagination");
+    const pagerBtns = $("#pagerBtns");
+    const prevBtn = $("#prevBtn");
+    const nextBtn = $("#nextBtn");
+    const pageSizeSel = $("#pageSize");
+
+    // Renderiza TODA la info disponible
+    const cardHTML = (a) => {
+      const tipo = a.type ?? "—";
+      const participantes = a.participants ?? "—";
+      const dur = a.duration ?? "—";
+      const kids = a.kidFriendly === true ? "Sí" : (a.kidFriendly === false ? "No" : "—");
+      const link = a.link ? `<a class="chip link" href="${a.link}" target="_blank" rel="noopener">🔗 Más info</a>` : "";
+      return `
+        <article class="card" role="article">
+          <div class="activity">${a.activity ?? "Actividad"}</div>
+          <div class="meta">
+            <span class="chip"><b>Tipo:</b> ${tipo}</span>
+            <span class="chip"><b>👥 Participantes:</b> ${participantes}</span>
+            <span class="chip"><b>⏱️ Duración:</b> ${dur}</span>
+            <span class="chip"><b>👶 Apto niños:</b> ${kids}</span>
+            ${link}
+          </div>
+        </article>
+      `;
+    };
+
+    function renderPage(){
+      const total = activitiesCache.length;
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      if(currentPage > totalPages) currentPage = totalPages;
+      if(currentPage < 1) currentPage = 1;
+
+      const start = (currentPage - 1) * pageSize;
+      const slice = activitiesCache.slice(start, start + pageSize);
+
+      resultDiv.innerHTML = slice.length
+        ? `<div class="cards">${slice.map(cardHTML).join("")}</div>`
+        : `<div class="empty">No hay actividades</div>`;
+
+      // Botones numerados (ventana máx 6)
+      const windowSize = 6;
+      const half = Math.floor(windowSize/2);
+      let startPage = Math.max(1, currentPage - half);
+      let endPage = Math.min(totalPages, startPage + windowSize - 1);
+      if(endPage - startPage + 1 < windowSize) startPage = Math.max(1, endPage - windowSize + 1);
+
+      pagerBtns.innerHTML = "";
+      for(let p=startPage; p<=endPage; p++){
+        const btn = document.createElement("button");
+        btn.className = "page-btn" + (p===currentPage?" active":"");
+        btn.textContent = p;
+        btn.onclick = ()=>{currentPage=p;renderPage()};
+        pagerBtns.appendChild(btn);
+      }
+      prevBtn.disabled = currentPage===1;
+      nextBtn.disabled = currentPage===totalPages;
+      pagination.hidden = totalPages<=1;
+    }
+
+    prevBtn.onclick = ()=>{currentPage--;renderPage()};
+    nextBtn.onclick = ()=>{currentPage++;renderPage()};
+    pageSizeSel.onchange = (e)=>{pageSize=+e.target.value;currentPage=1;renderPage()};
+
+    // Helpers de fetch seguros
+    const safeJSON = async (res) => {
+      const txt = await res.text();
+      try { return JSON.parse(txt); } catch { throw new Error("JSON inválido"); }
+    };
+
+    $("#randomBtn").onclick = async ()=>{
+      resultDiv.innerHTML = `<div class="card">Cargando...</div>`;
       try {
         const url = `https://api.allorigins.win/raw?url=https://bored-api.appbrewery.com/random&t=${Date.now()}`;
-        const res = await fetch(url);
-        const dataText = await res.text();
-        const data = JSON.parse(dataText);
-        resultDiv.innerHTML = `
-          <div class="activity">${data.activity}</div>
-          <div class="details">
-            Tipo: ${data.type}<br>
-            Participantes: ${data.participants}<br>
-            Duración: ${data.duration}<br>
-            ${data.link ? `<a href="${data.link}" target="_blank">Más info</a><br>` : ''}
-            ${data.kidFriendly ? 'Apto para niños' : 'No apto para niños'}
-          </div>
-        `;
-      } catch (e) {
-        resultDiv.innerHTML = '<div class="activity">Error al cargar la actividad.</div>';
+        const res = await fetch(url, {cache:"no-store"});
+        const data = await safeJSON(res);
+        resultDiv.innerHTML = cardHTML(data);
+        pagination.hidden = true;
+      } catch {
+        resultDiv.innerHTML = `<div class="error">Error al cargar la actividad.</div>`;
+        pagination.hidden = true;
       }
-    });
+    };
 
-    document.getElementById('searchBtn').addEventListener('click', async () => {
-      const resultDiv = document.getElementById('result');
-      const type = document.getElementById('typeSelect').value;
-      resultDiv.innerHTML = '<div class="activity">Buscando...</div>';
+    $("#searchBtn").onclick = async ()=>{
+      const type = $("#typeSelect").value;
+      if(!type){resultDiv.innerHTML=`<div class="hint">Selecciona un tipo.</div>`;pagination.hidden=true;return;}
+      resultDiv.innerHTML = `<div class="card">Buscando...</div>`;
       try {
-        if (!type) {
-          resultDiv.innerHTML = '<div class="activity">Selecciona una categoría.</div>';
-          return;
-        }
-        const url = `https://api.allorigins.win/raw?url=https://bored-api.appbrewery.com/filter?type=${type}&t=${Date.now()}`;
-        const res = await fetch(url);
-        const dataText = await res.text();
-        const activities = JSON.parse(dataText);
-        if (!Array.isArray(activities) || activities.length === 0) {
-          resultDiv.innerHTML = '<div class="activity">No se encontraron actividades.</div>';
-          return;
-        }
-        resultDiv.innerHTML = activities.map(activity => `
-          <div class="activity">${activity.activity}</div>
-          <div class="details">
-            Tipo: ${activity.type}<br>
-            Participantes: ${activity.participants}<br>
-            Duración: ${activity.duration}<br>
-            ${activity.kidFriendly ? 'Apto para niños' : 'No apto para niños'}
-          </div>
-          <hr>
-        `).join('');
-      } catch (e) {
-        resultDiv.innerHTML = '<div class="activity">Error al buscar actividades.</div>';
+        const url = `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://bored-api.appbrewery.com/filter?type=${type}`)}&t=${Date.now()}`;
+        const res = await fetch(url, {cache:"no-store"});
+        const arr = await safeJSON(res);
+        activitiesCache = Array.isArray(arr) ? arr.map(a => ({
+          activity: a.activity,
+          type: a.type,
+          participants: a.participants,
+          duration: a.duration ?? "—",
+          kidFriendly: a.kidFriendly,
+          link: a.link ?? ""
+        })) : [];
+        currentPage=1;
+        renderPage();
+      } catch {
+        resultDiv.innerHTML = `<div class="error">Error al buscar actividades.</div>`;
+        pagination.hidden = true;
       }
-    });
+    };
+
+    // Enter para buscar
+    $("#typeSelect").addEventListener("keydown",(e)=>{ if(e.key==="Enter") $("#searchBtn").click(); });
   </script>
 </body>
 </html>
